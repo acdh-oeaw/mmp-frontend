@@ -1,6 +1,6 @@
 import { assert } from "@acdh-oeaw/lib";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
-import type { Ref } from "vue";
+import { computed, type Ref, toValue } from "vue";
 
 import * as api from "@/api/client";
 
@@ -20,6 +20,15 @@ interface Options {
 
 function getQueryOptions(options?: Options) {
 	return options?.isEnabled === undefined ? {} : { enabled: options.isEnabled };
+}
+
+/** Disables queries for single resources until an id is available. */
+function getByIdQueryOptions(params: MaybeRef<{ id?: MaybeRef<unknown> }>, options?: Options) {
+	return {
+		enabled: computed(() => {
+			return toValue(toValue(params).id) != null && toValue(options?.isEnabled ?? true);
+		}),
+	};
 }
 
 const resources = [
@@ -108,7 +117,7 @@ export function useAuthorById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getAuthorById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -141,7 +150,7 @@ export function useKeywordById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getKeywordById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -154,7 +163,7 @@ export function useKeywordByCenturyById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getKeywordByCenturyById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -213,7 +222,7 @@ export function usePassageById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getPassageById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -272,7 +281,7 @@ export function usePlaceById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getPlaceById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -305,7 +314,7 @@ export function useTextById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getTextById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -338,7 +347,7 @@ export function useCaseStudyById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getCaseStudyById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -351,7 +360,7 @@ export function useCaseStudyTimeTableById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getCaseStudyTimetableById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -384,7 +393,7 @@ export function useGeojsonLayerById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getGeojsonLayerById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -417,7 +426,7 @@ export function useEventById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getEventById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -450,7 +459,7 @@ export function useModelingProcessById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getModelingProcessById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -496,7 +505,7 @@ export function useTextTopicRelationById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getTextTopicRelationById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -529,7 +538,7 @@ export function useTopicById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getTopicById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -562,7 +571,7 @@ export function usePlaceGeojsonById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getPlaceGeojsonById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -595,7 +604,7 @@ export function useFuzzyPlaceGeojsonById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getFuzzyPlaceGeojsonById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -628,7 +637,7 @@ export function useConeGeojsonById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getConeGeojsonById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -661,7 +670,7 @@ export function useSpatialCoverageGeojsonById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getSpatialCoverageGeojsonById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -694,7 +703,7 @@ export function useLinesPointsGeojsonById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getLinesPointsGeojsonById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -727,7 +736,7 @@ export function useStoryById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getStoryById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -760,7 +769,7 @@ export function useStorySlideById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getStorySlideById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -793,7 +802,7 @@ export function useSkosCollectionById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getSkosCollectionById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -826,7 +835,7 @@ export function useSkosConceptById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getSkosConceptById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
@@ -859,7 +868,7 @@ export function useSkosConceptSchemeById(
 		queryFn: ({ queryKey: [, , params] }) => {
 			return api.getSkosConceptSchemeById(assertParams(params, ["id"]));
 		},
-		...getQueryOptions(options),
+		...getByIdQueryOptions(params, options),
 	});
 }
 
