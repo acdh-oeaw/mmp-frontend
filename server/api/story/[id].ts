@@ -9,48 +9,20 @@ import { integer, object, pipe, safeParse, string, toNumber } from "valibot";
 import { getCaseStudyById } from "@/api";
 import { isNonEmptyString } from "@/lib/is-nonempty-string";
 import { type StoryResponse, storyVisualisationTagName } from "@/lib/story";
+import { getStoryEmbed } from "@/lib/story-embeds";
 
-/** Parses ids from values like `["1+2", "3"]`, dropping anything that is not an integer. */
-function getIds(values: Array<string>): Array<number> {
-	return values
-		.flatMap((value) => {
-			return value.split("+");
-		})
-		.map(Number)
-		.filter((id) => {
-			return Number.isInteger(id);
-		});
-}
-
-const legacyFrontendUrl = "https://acdh-oeaw.github.io/mmp-frontend/";
-
-function getVisualisationParams(url: URL) {
-	const segments = url.pathname.split("/").filter(Boolean);
-
-	if (segments.includes("detail")) {
-		const type = "detail";
-		return {
-			type,
-			params: {
-				passage: getIds([segments.at(-1) ?? ""]),
-			},
-		};
-	} else {
-		return {
-			type: segments.at(1),
-			params: {
-				author: getIds(url.searchParams.getAll("Author")),
-				"case-study":
-					segments.at(0) === "studies"
-						? getIds([segments.at(1) ?? ""])
-						: getIds(url.searchParams.getAll("Use Case")),
-				keyword: getIds(url.searchParams.getAll("Keyword")),
-				passage: getIds(url.searchParams.getAll("Passage")),
-				place: getIds(url.searchParams.getAll("Place")),
-			},
-		};
-	}
-}
+/** Hosts of the current frontend, whose urls are recognised as embedded visualisations. */
+const frontendHosts = new Set(
+	[
+		"https://mmp.acdh.oeaw.ac.at",
+		"https://mmp-frontend.acdh-dev.oeaw.ac.at",
+		process.env.NUXT_PUBLIC_APP_BASE_URL,
+	]
+		.filter(isNonEmptyString)
+		.map((url) => {
+			return new URL(url).host;
+		}),
+);
 
 /**
  * The story html is written by editors in the backend. On top of the default (GitHub-style)
@@ -69,21 +41,17 @@ const schema: Schema = {
 	strip: [...(defaultSchema.strip ?? []), "style"],
 };
 
-/** Replaces iframes embedding a legacy frontend visualisation with a visualisation element. */
+/** Replaces iframes embedding a frontend visualisation with a visualisation element. */
 function replaceIframes(tree: Root) {
 	visit(tree, "element", (node, index, parent) => {
 		if (node.tagName !== "iframe" || index == null || parent == null) return;
 
 		const src = node.properties.src;
-		/** Leave iframes which do not embed a visualisation from the legacy frontend untouched. */
-		if (typeof src !== "string" || !src.startsWith(legacyFrontendUrl)) return;
+		if (typeof src !== "string") return;
 
-		/** The GitHub pages deployment, which is referenced in iframes, uses hash router. */
-		const hash = new URL(src).hash.slice(1);
-		const url = new URL(hash, "https://n");
-
-		const visualisation = getVisualisationParams(url);
-		if (visualisation.type == null) return;
+		/** Leave iframes which do not embed a frontend visualisation untouched. */
+		const embed = getStoryEmbed(src, frontendHosts);
+		if (embed == null) return;
 
 		const name = node.properties.name;
 
@@ -92,12 +60,12 @@ function replaceIframes(tree: Root) {
 			tagName: storyVisualisationTagName,
 			properties: {
 				caption: typeof name === "string" ? name : "",
-				type: visualisation.type,
+				type: embed.type,
 				/**
 				 * `hast-util-to-jsx-runtime` passes non-array property values to components as-is, so
 				 * filters can be passed as object (the tree is serialized as json).
 				 */
-				filters: visualisation.params as unknown as Properties[string],
+				filters: embed.filters as unknown as Properties[string],
 			},
 			children: [],
 		};
