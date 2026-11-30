@@ -18,7 +18,7 @@ function isStoryComponentType(value: string): value is StoryComponentType {
 const props = defineProps<{
 	caption: string;
 	type: string;
-	filters: Pick<SearchFilters, "author" | "case-study" | "keyword" | "passage" | "place">;
+	filters: Partial<SearchFilters>;
 }>();
 
 const { defaultSearchFilters } = useSearchFilters();
