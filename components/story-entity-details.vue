@@ -14,7 +14,7 @@ const props = defineProps<{
 <template>
 	<div class="relative h-full w-full">
 		<AuthorDetails
-			v-if="'author' in props.searchFilters"
+			v-if="props.searchFilters.author.length > 0"
 			:ids="new Set(props.searchFilters.author)"
 		/>
 		<!-- <KeywordDetails
@@ -22,10 +22,13 @@ const props = defineProps<{
 				:ids="new Set(props.searchFilters.keyword)"
 			/> -->
 		<PassageDetails
-			v-if="'passage' in props.searchFilters"
+			v-if="props.searchFilters.passage.length > 0"
 			:ids="new Set(props.searchFilters.passage)"
 		/>
-		<PlaceDetails v-if="'place' in props.searchFilters" :ids="new Set(props.searchFilters.place)" />
+		<PlaceDetails
+			v-if="props.searchFilters.place.length > 0"
+			:ids="new Set(props.searchFilters.place)"
+		/>
 		<!-- <TextDetails
 				v-if="'text' in props.searchFilters"
 				:ids="new Set(props.searchFilters.text)"
