@@ -12,13 +12,19 @@ import { integer, object, pipe, safeParse, string, toNumber } from "valibot";
 import { getCaseStudyById } from "@/api";
 import { isNonEmptyString } from "@/lib/is-nonempty-string";
 
-function getIds(values: Array<string>) {
+/** Parses ids from values like `["1+2", "3"]`, dropping anything that is not an integer. */
+function getIds(values: Array<string>): Array<number> {
 	return values
-		.map((param) => {
-			return param.split("+");
+		.flatMap((value) => {
+			return value.split("+");
 		})
-		.map(Number);
+		.map(Number)
+		.filter((id) => {
+			return Number.isInteger(id);
+		});
 }
+
+const legacyFrontendUrl = "https://acdh-oeaw.github.io/mmp-frontend/";
 
 function getVisualisationParams(url: URL) {
 	const segments = url.pathname.split("/").filter(Boolean);
@@ -28,7 +34,7 @@ function getVisualisationParams(url: URL) {
 		return {
 			type,
 			params: {
-				passage: segments.at(-1)?.split("+").map(Number),
+				passage: getIds([segments.at(-1) ?? ""]),
 			},
 		};
 	} else {
@@ -36,9 +42,10 @@ function getVisualisationParams(url: URL) {
 			type: segments.at(1),
 			params: {
 				author: getIds(url.searchParams.getAll("Author")),
-				"case-study": url.pathname.startsWith("/studies")
-					? Number(url.pathname.split("/").at(1))
-					: getIds(url.searchParams.getAll("Use Case")),
+				"case-study":
+					segments.at(0) === "studies"
+						? getIds([segments.at(1) ?? ""])
+						: getIds(url.searchParams.getAll("Use Case")),
 				keyword: getIds(url.searchParams.getAll("Keyword")),
 				passage: getIds(url.searchParams.getAll("Passage")),
 				place: getIds(url.searchParams.getAll("Place")),
@@ -59,13 +66,15 @@ function withReplacedIframes(): Transformer<Hast.Root> {
 			});
 
 			const src = iframeAttributes.get("src")?.value;
-			assert(typeof src === "string", "IFrame source is not a string!");
+			/** Leave iframes which do not embed a visualisation from the legacy frontend untouched. */
+			if (typeof src !== "string" || !src.startsWith(legacyFrontendUrl)) return;
+
 			/** The GitHub pages deployment, which is referenced in iframes, uses hash router. */
 			const hash = new URL(src).hash.slice(1);
 			const url = new URL(hash, "https://n");
 
 			const visualisation = getVisualisationParams(url);
-			console.dir({ visualisation, url: url.href }, { depth: null });
+			if (visualisation.type == null) return;
 
 			parent.children[index] = {
 				type: "mdxJsxFlowElement",
@@ -162,6 +171,10 @@ export default defineEventHandler(async (event) => {
 
 		return { code };
 	} catch (error) {
+		if (!(error instanceof HttpError) && !(error instanceof H3Error)) {
+			console.error(`Failed to compile story for case study ${String(params.output.id)}.`, error);
+		}
+
 		const statusCode =
 			error instanceof HttpError
 				? error.response.status
