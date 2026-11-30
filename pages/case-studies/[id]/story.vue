@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { type Components, toJsxRuntime } from "hast-util-to-jsx-runtime";
-import { computed, ref, watch } from "vue";
+import { computed } from "vue";
 import { Fragment, jsx, jsxs } from "vue/jsx-runtime";
 
 import { useCaseStudyById } from "@/api";
@@ -13,15 +13,18 @@ import { type StoryResponse, storyVisualisationTagName } from "@/lib/story";
 import { useResourceIdParam } from "@/lib/use-resource-id-param";
 import { useFetch, useHead } from "#imports";
 
-const title = ref("Story");
+const id = useResourceIdParam();
+const caseStudyQuery = useCaseStudyById({ id });
+
+const title = computed(() => {
+	const caseStudyTitle = caseStudyQuery.data.value?.title;
+	return caseStudyTitle != null ? ["Story", caseStudyTitle].join(" - ") : "Story";
+});
 
 useHead({
 	title,
 	meta: [{ property: "og:title", content: title }],
 });
-
-const id = useResourceIdParam();
-const caseStudyQuery = useCaseStudyById({ id });
 
 const response = await useFetch<StoryResponse>(() => {
 	return `/api/story/${id.value}`;
@@ -56,12 +59,6 @@ function StoryContent() {
 		elementAttributeNameCase: "html",
 	});
 }
-
-watch(caseStudyQuery.data, (caseStudy) => {
-	if (caseStudy?.title != null) {
-		title.value = ["Story", caseStudy.title].join(" - ");
-	}
-});
 </script>
 
 <template>
