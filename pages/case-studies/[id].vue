@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, ref, watch } from "vue";
+import { computed, onServerPrefetch } from "vue";
 
 import { useCaseStudyById } from "@/api";
 import MainContent from "@/components/main-content.vue";
@@ -10,7 +10,22 @@ import { useResourceIdParam } from "@/lib/use-resource-id-param";
 import { NuxtLink, NuxtPage } from "#components";
 import { useHead } from "#imports";
 
-const title = ref("Case study");
+const id = useResourceIdParam();
+const caseStudyQuery = useCaseStudyById({ id });
+
+/**
+ * Wait for the case study during server-side rendering, so the rendered html (title, description,
+ * "Story" tab) matches the dehydrated query cache. Otherwise, when rendering takes longer (e.g. the
+ * story page awaits its content), the query resolves after the header was rendered but before the
+ * cache is dehydrated, causing hydration mismatches.
+ */
+onServerPrefetch(async () => {
+	await caseStudyQuery.suspense();
+});
+
+const title = computed(() => {
+	return caseStudyQuery.data.value?.title ?? "Case study";
+});
 
 useHead({
 	title,
@@ -31,9 +46,6 @@ const _links = {
 	"texts-by-authors": { path: "texts-by-authors", label: "Texts by authors" },
 };
 
-const id = useResourceIdParam();
-const caseStudyQuery = useCaseStudyById({ id });
-
 const hasStory = computed(() => {
 	return isNonEmptyString(caseStudyQuery.data.value?.story_map);
 });
@@ -43,12 +55,6 @@ const links = computed(() => {
 	if (hasStory.value === true) return _links;
 	const { story: _, ...links } = _links;
 	return links;
-});
-
-watch(caseStudyQuery.data, (caseStudy) => {
-	if (caseStudy?.title != null) {
-		title.value = caseStudy.title;
-	}
 });
 </script>
 
