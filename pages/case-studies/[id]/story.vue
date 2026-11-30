@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import { runSync } from "@mdx-js/mdx";
+import { type Components, toJsxRuntime } from "hast-util-to-jsx-runtime";
 import { computed, ref, watch } from "vue";
-import * as runtime from "vue-jsx-runtime";
+import { Fragment, jsx, jsxs } from "vue/jsx-runtime";
 
 import { useCaseStudyById } from "@/api";
 import Centered from "@/components/centered.vue";
@@ -9,6 +9,7 @@ import ErrorMessage from "@/components/error-message.vue";
 import LoadingIndicator from "@/components/loading-indicator.vue";
 import NothingFoundMessage from "@/components/nothing-found-message.vue";
 import StoryVisualisation from "@/components/story-visualisation.vue";
+import { type StoryResponse, storyVisualisationTagName } from "@/lib/story";
 import { useResourceIdParam } from "@/lib/use-resource-id-param";
 import { useFetch, useHead } from "#imports";
 
@@ -22,7 +23,7 @@ useHead({
 const id = useResourceIdParam();
 const caseStudyQuery = useCaseStudyById({ id });
 
-const response = await useFetch(() => {
+const response = await useFetch<StoryResponse>(() => {
 	return `/api/story/${id.value}`;
 });
 const isLoading = computed(() => {
@@ -32,20 +33,29 @@ const isError = computed(() => {
 	return response.error.value != null;
 });
 
-const code = computed(() => {
-	if (response.data.value == null) return null;
-
-	return runSync(response.data.value.code, runtime);
+const tree = computed(() => {
+	return response.data.value?.tree ?? null;
 });
 
 const components = {
 	h1: "h3",
 	h2: "h4",
 	h3: "h5",
-	StoryVisualisation,
-};
+	[storyVisualisationTagName]: StoryVisualisation,
+} as Partial<Components>;
 
-const StoryContent = code.value?.default;
+function StoryContent() {
+	if (tree.value == null) return null;
+
+	return toJsxRuntime(tree.value, {
+		Fragment,
+		jsx,
+		jsxs,
+		components,
+		/** @see https://github.com/syntax-tree/hast-util-to-jsx-runtime#example-vue */
+		elementAttributeNameCase: "html",
+	});
+}
 
 watch(caseStudyQuery.data, (caseStudy) => {
 	if (caseStudy?.title != null) {
@@ -70,7 +80,7 @@ watch(caseStudyQuery.data, (caseStudy) => {
 			</Centered>
 		</template>
 
-		<template v-else-if="code == null">
+		<template v-else-if="tree == null">
 			<Centered>
 				<NothingFoundMessage></NothingFoundMessage>
 			</Centered>
@@ -78,7 +88,7 @@ watch(caseStudyQuery.data, (caseStudy) => {
 
 		<template v-else>
 			<div class="prose max-w-none py-8">
-				<StoryContent :components="components" />
+				<StoryContent />
 			</div>
 		</template>
 	</div>
