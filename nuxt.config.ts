@@ -50,7 +50,7 @@ export default defineNuxtConfig({
 		},
 	},
 	routeRules: {
-		"/": { static: true },
+		"/": { prerender: true },
 		"/about": { static: true },
 		"/imprint": { static: true },
 	},
