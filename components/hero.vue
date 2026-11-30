@@ -92,17 +92,16 @@ import { NuxtImg, NuxtLink } from "#components";
 						This project has received funding from the ÖAW Innovation Fund Research, Science and
 						Society (2020-2023)
 					</p>
-					<p>Hosted by ACDH-CH &amp; Imafo</p>
+					<p>Hosted by ACDH &amp; Imafo</p>
 					<p class="mx-auto mt-8 text-white">
-						<a href="https://www.oeaw.ac.at/imafo" target="_blank">
+						<a href="https://www.oeaw.ac.at/acdh/" target="_blank">
 							<NuxtImg
-								alt="ACDH-CH Logo"
+								alt="ACDH Logo"
 								src="/assets/images/logo-acdh-white.svg"
 								class="inline-block h-16 px-4"
 							/>
-							<span class="sr-only">ACDH-CH Logo</span>
 						</a>
-						<a href="https://www.oeaw.ac.at/acdh/" target="_blank">
+						<a href="https://www.oeaw.ac.at/imafo" target="_blank">
 							<NuxtImg
 								alt="Imafo Logo"
 								src="/assets/images/logo-imafo-white.png"

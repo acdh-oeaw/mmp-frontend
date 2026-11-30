@@ -14,7 +14,7 @@ import { metadata } from "@/config/metadata.config";
 					rel="noreferrer"
 					target="_blank"
 				>
-					ACDH-CH
+					{{ metadata.creator.shortName }}
 				</a>
 			</div>
 			<div>

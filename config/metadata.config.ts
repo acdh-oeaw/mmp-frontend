@@ -13,8 +13,8 @@ export const metadata = {
 		fit: "contain",
 	},
 	creator: {
-		name: "Austrian Centre for Digital Humanities and Cultural Heritage",
-		shortName: "ACDH-CH",
+		name: "Austrian Centre for Digital Humanities",
+		shortName: "ACDH",
 		website: "https://www.oeaw.ac.at/acdh",
 	},
 };

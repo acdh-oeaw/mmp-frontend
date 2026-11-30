@@ -16,6 +16,7 @@ export default defineNuxtConfig({
 			},
 			link: [
 				{ href: "/favicon.ico", rel: "icon", sizes: "any" },
+				{ href: "/icon.svg", rel: "icon", type: "image/svg+xml" },
 				{ href: "/apple-touch-icon.png", rel: "apple-touch-icon" },
 				{ href: "/" + manifestFileName, rel: "manifest" },
 			],
