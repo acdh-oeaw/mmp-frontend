@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # build
-FROM node:26.13.1-slim AS build
+FROM node:26.15.1-slim AS build
 
 RUN mkdir /app && chown -R node:node /app
 WORKDIR /app
@@ -48,7 +48,7 @@ ARG NUXT_PUBLIC_REDMINE_ID
 RUN pnpm run build
 
 # serve
-FROM node:26.13.1-slim AS serve
+FROM node:26.15.1-slim AS serve
 
 RUN mkdir /app && chown -R node:node /app
 WORKDIR /app
