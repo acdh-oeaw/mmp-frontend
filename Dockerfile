@@ -1,39 +1,23 @@
 # syntax=docker/dockerfile:1
 
+# Exact versions resolved from the `devEngines` ranges in package.json.
+ARG NODE_VERSION
+ARG PNPM_VERSION
+
 # build
-FROM node:26.15.1-slim AS build
+FROM node:${NODE_VERSION:?required}-slim AS build
+
+ARG PNPM_VERSION
+RUN npm install --global "pnpm@${PNPM_VERSION:?required}"
 
 RUN mkdir /app && chown -R node:node /app
 WORKDIR /app
-
-COPY --chown=node:node package.json ./
-RUN <<'SH'
-set -eu
-node --input-type=module <<'JS'
-import { createWriteStream } from "node:fs";
-import { pipeline } from "node:stream/promises";
-import manifest from "./package.json" with { type: "json" };
-
-const { version } = manifest.devEngines.packageManager;
-const url = `https://github.com/pnpm/pnpm/releases/download/v${version}/pnpm-linux-${process.arch}.tar.gz`;
-const response = await fetch(url);
-if (!response.ok) {
-  throw new Error(`Downloading pnpm failed with HTTP ${response.status}`);
-}
-await pipeline(response.body, createWriteStream("/tmp/pnpm.tar.gz"));
-JS
-mkdir -p /opt/pnpm
-tar -xzf /tmp/pnpm.tar.gz -C /opt/pnpm
-rm /tmp/pnpm.tar.gz
-ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
-pnpm --version
-SH
 
 USER node
 
 COPY --chown=node:node ./ ./
 
-RUN CI=true pnpm install --frozen-lockfile
+RUN CI=true pnpm install --frozen-lockfile --no-runtime
 
 ENV NODE_ENV=production
 
@@ -48,7 +32,7 @@ ARG NUXT_PUBLIC_REDMINE_ID
 RUN pnpm run build
 
 # serve
-FROM node:26.15.1-slim AS serve
+FROM node:${NODE_VERSION}-slim AS serve
 
 RUN mkdir /app && chown -R node:node /app
 WORKDIR /app
