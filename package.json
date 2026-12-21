@@ -96,8 +96,8 @@
 		},
 		"runtime": {
 			"name": "node",
-			"version": "26.13.1",
-			"onFail": "error"
+			"version": "^26.15.1",
+			"onFail": "download"
 		}
 	}
 }
